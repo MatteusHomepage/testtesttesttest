@@ -2,64 +2,152 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MyProxy</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyProxy</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0c0e12;color:#f3f4f6;font-family:Arial,sans-serif;min-height:100vh}
+header{height:70px;padding:0 6%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #252933}
+.brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:19px}
+.logo{background:#2563eb;border-radius:10px;padding:9px 13px}
+.status{color:#4ade80;font-size:12px}
+main{max-width:950px;margin:100px auto;padding:0 22px}
+.hero{text-align:center}
+.eyebrow{color:#60a5fa;font-size:11px;letter-spacing:2px;font-weight:bold;margin-bottom:20px}
+h1{font-size:clamp(40px,7vw,65px);letter-spacing:-3px;margin-bottom:15px}
+.subtitle{color:#9298a5;font-size:15px}
+form{margin:35px auto;max-width:680px}
+.urlbox{display:flex;gap:12px;align-items:center;background:#171a21;border:1px solid #303541;border-radius:13px;padding:8px}
+.urlbox span{padding-left:10px;color:#9298a5}
+input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;font-size:14px}
+input::placeholder{color:#777e8b}
+button{background:#2563eb;border:0;border-radius:8px;padding:13px 22px;color:white;font-weight:bold;cursor:pointer}
+button:hover{background:#3478ff}
+button:disabled{opacity:.5;cursor:wait}
+#message{font-size:13px;color:#aab2c0;min-height:20px;margin-top:-20px}
+.browser{margin-top:65px;background:#13161c;border:1px solid #282d37;border-radius:14px;overflow:hidden}
+.browserbar{height:45px;padding:0 17px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #282d37;color:#9298a5;font-size:10px;letter-spacing:1px}
+#result{width:100%;height:650px;border:0;background:white;display:none}
+.empty{height:250px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px}
+.empty .symbol{font-size:38px;color:#60a5fa}
+.empty p{font-size:13px;color:#858b99}
+footer{padding:25px 6%;border-top:1px solid #252933;display:flex;justify-content:space-between;color:#737987;font-size:12px}
+@media(max-width:550px){main{margin-top:65px}.urlbox{gap:7px}button{padding:12px}.status{font-size:10px}}
+</style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <div class="logo">M</div>
-      <span>MyProxy</span>
-    </div>
-    <span class="status">● Personal gateway</span>
-  </header>
+<header>
+  <div class="brand"><div class="logo">M</div>MyProxy</div>
+  <div class="status">● Personal gateway</div>
+</header>
 
-  <main>
-    <div class="hero">
-      <div class="eyebrow">YOUR PERSONAL WEB GATEWAY</div>
-      <h1>Browse the web.</h1>
-      <p>A personal browsing interface, built your way.</p>
+<main>
+  <section class="hero">
+    <div class="eyebrow">YOUR PERSONAL WEB GATEWAY</div>
+    <h1>Browse the web.</h1>
+    <p class="subtitle">Your personal browsing gateway.</p>
 
-      <form id="proxyForm">
-        <div class="url-box">
-          <span>↗</span>
-          <input
-            id="urlInput"
-            type="text"
-            placeholder="Enter a website URL..."
-            autocomplete="url"
-            required
-          >
-          <button type="submit">Go <span>→</span></button>
-        </div>
-      </form>
-
-      <div id="message"></div>
-    </div>
-
-    <section class="browser">
-      <div class="browser-top">
-        <div class="dots">
-          <i></i><i></i><i></i>
-        </div>
-        <span>MYPROXY BROWSER</span>
-        <span class="secure">PRIVATE</span>
+    <form id="form">
+      <div class="urlbox">
+        <span>↗</span>
+        <input id="url" placeholder="Enter a website URL..." required>
+        <button id="go" type="submit">Go →</button>
       </div>
-      <div class="browser-content">
-        <div class="browser-icon">◎</div>
-        <h2>Your browser starts here.</h2>
-        <p>Enter a website above to open it.</p>
-      </div>
-    </section>
-  </main>
+    </form>
+    <div id="message"></div>
+  </section>
 
-  <footer>
-    <span>MyProxy</span>
-    <span>Personal project</span>
-  </footer>
+  <section class="browser">
+    <div class="browserbar">
+      <span>MYPROXY BROWSER</span>
+      <span>PRIVATE</span>
+    </div>
+    <div class="empty" id="empty">
+      <div class="symbol">◎</div>
+      <h2>Your browser starts here.</h2>
+      <p>Enter a website address above.</p>
+    </div>
+    <iframe id="result" title="Website preview" sandbox="allow-scripts"></iframe>
+  </section>
+</main>
 
-  <script src="script.js"></script>
+<footer>
+  <span>MyProxy</span>
+  <span>Personal project</span>
+</footer>
+
+<script>
+const WORKER = "https://damp-lab-eb0a.imadethisformusicxa.workers.dev";
+
+const form = document.getElementById("form");
+const input = document.getElementById("url");
+const message = document.getElementById("message");
+const button = document.getElementById("go");
+const result = document.getElementById("result");
+const empty = document.getElementById("empty");
+
+form.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  let address = input.value.trim();
+
+  if (!/^https?:\/\//i.test(address)) {
+    address = "https://" + address;
+  }
+
+  let destination;
+
+  try {
+    destination = new URL(address);
+  } catch {
+    message.textContent = "Invalid website address.";
+    return;
+  }
+
+  if (destination.protocol !== "https:") {
+    message.textContent = "Only HTTPS websites are supported.";
+    return;
+  }
+
+  message.textContent = "Connecting...";
+  button.disabled = true;
+
+  try {
+    const response = await fetch(
+      WORKER + "/fetch?url=" + encodeURIComponent(destination.href)
+    );
+
+    if (!response.ok) {
+      const error = await response.json().catch(() => ({}));
+      throw new Error(error.error || "Request failed: " + response.status);
+    }
+
+    const html = await response.text();
+
+    if (!/text\/html/i.test(response.headers.get("content-type") || "")) {
+      throw new Error("This preview currently supports HTML pages only.");
+    }
+
+    const parser = new DOMParser();
+    const documentPage = parser.parseFromString(html, "text/html");
+
+    const base = documentPage.createElement("base");
+    base.href = destination.origin + "/";
+    documentPage.head.prepend(base);
+
+    result.srcdoc = "<!DOCTYPE html>\n" + documentPage.documentElement.outerHTML;
+
+    result.style.display = "block";
+    empty.style.display = "none";
+    message.textContent = "Website loaded: " + destination.hostname;
+
+  } catch (error) {
+    message.textContent = "Error: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+</script>
 </body>
 </html>
