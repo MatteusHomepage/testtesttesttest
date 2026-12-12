@@ -1,0 +1,65 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MyProxy</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">M</div>
+      <span>MyProxy</span>
+    </div>
+    <span class="status">● Personal gateway</span>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div class="eyebrow">YOUR PERSONAL WEB GATEWAY</div>
+      <h1>Browse the web.</h1>
+      <p>A personal browsing interface, built your way.</p>
+
+      <form id="proxyForm">
+        <div class="url-box">
+          <span>↗</span>
+          <input
+            id="urlInput"
+            type="text"
+            placeholder="Enter a website URL..."
+            autocomplete="url"
+            required
+          >
+          <button type="submit">Go <span>→</span></button>
+        </div>
+      </form>
+
+      <div id="message"></div>
+    </div>
+
+    <section class="browser">
+      <div class="browser-top">
+        <div class="dots">
+          <i></i><i></i><i></i>
+        </div>
+        <span>MYPROXY BROWSER</span>
+        <span class="secure">PRIVATE</span>
+      </div>
+      <div class="browser-content">
+        <div class="browser-icon">◎</div>
+        <h2>Your browser starts here.</h2>
+        <p>Enter a website above to open it.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>MyProxy</span>
+    <span>Personal project</span>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
